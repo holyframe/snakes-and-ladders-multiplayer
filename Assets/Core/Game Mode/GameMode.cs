@@ -23,11 +23,15 @@ namespace Game
 	{
         public SingleplayerMode Singleplayer { get; protected set; }
 
+        public MultiplayerMode Multiplayer { get; protected set; }
+
         public void Init()
         {
             Singleplayer = Utility.GetDependancy<SingleplayerMode>();
+            Multiplayer = Utility.GetDependancy<MultiplayerMode>();
 
-            Singleplayer.Init(this);
+            Singleplayer.Init();
+            Multiplayer.Init();
         }
 
 		public class Module : MonoBehaviour
@@ -42,15 +46,22 @@ namespace Game
 
             public GameMenu Menu { get { return Core.Menu; } }
 
-            GameMode mode;
-            public virtual void Init(GameMode mode)
+            public GameMode Mode { get { return Core.Mode; } }
+
+            public virtual void Init()
             {
-                this.mode = mode;
+                
             }
 
             public virtual void Begin()
             {
 
+            }
+
+            public event Action OnEnd;
+            protected virtual void End()
+            {
+                if (OnEnd != null) OnEnd();
             }
         }
 	}
