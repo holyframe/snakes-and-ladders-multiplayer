@@ -23,43 +23,58 @@ namespace Game
 {
 	public class SingleplayerMode : GameMode.Module
 	{
-        public override void Init()
-        {
-            base.Init();
-        }
-
         public override void Begin()
         {
             base.Begin();
 
+            Network.Callbacks.Connection.ConnectedToMasterEvent += OnConnected;
             PhotonNetwork.OfflineMode = true;
-
-            CreateRoom();
         }
 
-        void CreateRoom()
+        void OnConnected()
         {
-            Action<Photon.Realtime.Player> OnPlayerJoined = null;
+            Network.Callbacks.Connection.ConnectedToMasterEvent -= OnConnected;
 
-            OnPlayerJoined = (Photon.Realtime.Player player) =>
+            Network.Callbacks.Matchmaking.CreatedRoomEvent += OnCreatedRoom;
+            PhotonNetwork.CreateRoom("Offline");
+        }
+
+        void OnCreatedRoom()
+        {
+            Network.Callbacks.Matchmaking.CreatedRoomEvent -= OnCreatedRoom;
+
+            Pawns.OnAdd += OnPlayersAdd;
+            Pawns.Spawn(Pawn.Player);
+            Pawns.Spawn(Pawn.AI);
+        }
+
+        void OnPlayersAdd(Pawn player)
+        {
+            if (Pawns.Count == 2)
             {
-                Network.Players.OnJoined -= OnPlayerJoined;
+                Pawns.OnAdd -= OnPlayersAdd;
 
-                Network.OnBeginMatch += OnBeginMatch;
-
-                Network.BeginMatch();
-            };
-
-            Network.Players.OnJoined += OnPlayerJoined;
-
-            PhotonNetwork.CreateRoom("Singleplayer");
+                Core.Match.OnBegin += OnBeginMatch;
+                Core.Match.Begin();
+            }
         }
 
         void OnBeginMatch()
         {
-            Network.OnBeginMatch -= OnBeginMatch;
+            Core.Match.OnBegin -= OnBeginMatch;
 
-            Players.Spawn(Grid[0]);
+            Menu.Singleplayer.Hide();
+        }
+
+        void OnDestroy()
+        {
+            Network.Callbacks.Connection.ConnectedToMasterEvent -= OnConnected;
+
+            Network.Callbacks.Matchmaking.CreatedRoomEvent -= OnCreatedRoom;
+
+            Pawns.OnAdd -= OnPlayersAdd;
+
+            Core.Match.OnBegin -= OnBeginMatch;
         }
     }
 }

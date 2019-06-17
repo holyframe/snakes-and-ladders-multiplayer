@@ -17,6 +17,8 @@ using UnityEditorInternal;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
+using PunPlayer = Photon.Realtime.Player;
+
 namespace Game
 {
 	public class NetworkPlayersListElement : MonoBehaviour
@@ -25,9 +27,9 @@ namespace Game
         protected Text label;
         public Text Label { get { return label; } }
 
-        public Photon.Realtime.Player Player { get; protected set; }
+        public PunPlayer Player { get; protected set; }
 
-        public void Init(Photon.Realtime.Player player)
+        public void Init(PunPlayer player)
         {
             this.Player = player;
 

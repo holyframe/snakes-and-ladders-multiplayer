@@ -25,11 +25,7 @@ namespace Game
 	{
 		void OnEnable()
         {
-            PhotonNetwork.OfflineMode = true;
-
             Core.Instance.Mode.Singleplayer.Begin();
-
-            Hide();
         }
 	}
 }
